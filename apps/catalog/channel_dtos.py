@@ -4,6 +4,88 @@ from pydantic import BaseModel, Field, HttpUrl
 from .dtos import ProductDTO, VariantDTO
 
 
+class ShopifyProductDTO(BaseModel):
+    """
+    Maps to Shopify's Product API format
+    https://shopify.dev/api/admin-rest/2024-01/resources/product
+    """
+    title: str
+    body_html: Optional[str] = None
+    vendor: Optional[str] = None
+    product_type: Optional[str] = None
+    tags: List[str] = Field(default_factory=list)
+    status: str = "active"
+    published_scope: str = "web"
+    variants: List[Dict[str, Any]] = Field(default_factory=list)
+    options: List[Dict[str, Any]] = Field(default_factory=list)
+    images: List[Dict[str, Any]] = Field(default_factory=list)
+
+    @classmethod
+    def from_product_dto(cls, product: ProductDTO):
+        """Convert from canonical ProductDTO to Shopify format"""
+        variants = []
+        for variant in product.variants:
+            variant_data = {
+                "sku": variant.sku,
+                "price": str(variant.price),
+                "inventory_quantity": variant.inventory_quantity,
+                "inventory_management": "shopify",
+                "inventory_policy": "continue",
+                "fulfillment_service": "manual",
+                "requires_shipping": True,
+                "taxable": True,
+                "barcode": variant.barcode,
+            }
+            
+            # Add option values if they exist
+            if variant.option1_value:
+                variant_data["option1"] = variant.option1_value
+            if variant.option2_value:
+                variant_data["option2"] = variant.option2_value
+            if variant.option3_value:
+                variant_data["option3"] = variant.option3_value
+                
+            variants.append(variant_data)
+
+        # Build options from product
+        options = []
+        if product.option1_name:
+            options.append({
+                "name": product.option1_name,
+                "values": list(set(v.option1_value for v in product.variants if v.option1_value))
+            })
+        if product.option2_name:
+            options.append({
+                "name": product.option2_name,
+                "values": list(set(v.option2_value for v in product.variants if v.option2_value))
+            })
+        if product.option3_name:
+            options.append({
+                "name": product.option3_name,
+                "values": list(set(v.option3_value for v in product.variants if v.option3_value))
+            })
+
+        # Build images
+        images = []
+        for img in product.images:
+            images.append({
+                "src": str(img.src),
+                "alt": img.alt or product.title,
+                "position": img.position or 1
+            })
+
+        return cls(
+            title=product.title,
+            body_html=product.description,
+            vendor=product.vendor,
+            product_type=product.product_type,
+            tags=product.tags or [],
+            variants=variants,
+            options=options,
+            images=images
+        )
+
+
 class EbayInventoryItemDTO(BaseModel):
     """
     Maps to eBay's Inventory API format

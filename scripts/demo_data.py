@@ -100,7 +100,7 @@ def create_sample_products():
         tags='tshirt,cotton,rayban,clothing',
         status='active',
         option1_name='Size',
-        'option2_name': 'Color',
+        option2_name='Color',
         option3_name='Style'
     )
     
@@ -157,16 +157,16 @@ def create_sample_products():
     
     # Sample product 3: Electronics
     headphones = Product.objects.create(
-        'handle': 'sony-headphones-wireless',
-        'title': 'Sony Wireless Headphones',
-        'description': 'High-quality wireless headphones with noise cancellation',
-        'vendor': 'Sony',
-        'product_type': 'Electronics',
-        'tags': 'headphones,wireless,sony,electronics',
-        'status': 'active',
-        'option1_name': 'Color',
-        'option2_name': 'Size',
-        'option3_name': None
+        handle='sony-headphones-wireless',
+        title='Sony Wireless Headphones',
+        description='High-quality wireless headphones with noise cancellation',
+        vendor='Sony',
+        product_type='Electronics',
+        tags='headphones,wireless,sony,electronics',
+        status='active',
+        option1_name='Color',
+        option2_name='Size',
+        option3_name=None
     )
     
     # Variants for headphones
